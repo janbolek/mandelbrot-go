@@ -32,4 +32,5 @@ There are also binaries built on Ubuntu 22.04 container for Linux and Windows.
 - Mouse scroll: zoom in or out.
 - Mouse drag: move around (executes only on drop in CPU version).
 - Brackets `[` or `]`: change number of iterations.
+- `r` to reset view.
 
