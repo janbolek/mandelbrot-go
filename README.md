@@ -15,7 +15,7 @@ go run mandelbrot/mandelbrot.go
 ```
 or
 ```bash
-go run mandelbrot-shaders/mandelbrot.go
+go run mandelbrot-shaders/mandelbrot-shaders.go
 ```
 
 ## Usage
@@ -28,5 +28,6 @@ go run mandelbrot-shaders/mandelbrot.go
 ### Interface
 
 - Mouse scroll: zoom in or out.
+- Mouse drag: move around (executes only on drop in CPU version).
 - Brackets `[` or `]`: change number of iterations.
 
