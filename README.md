@@ -18,6 +18,8 @@ or
 go run mandelbrot-shaders/mandelbrot-shaders.go
 ```
 
+There are also binaries built on Ubuntu 22.04 container for Linux and Windows.
+
 ## Usage
 
 ### Command line options
