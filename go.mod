@@ -1,6 +1,6 @@
 module github.com/janbolek/mandelbrot-go
 
-go 1.26.11
+go 1.25.0
 
 require github.com/hajimehoshi/ebiten/v2 v2.10.7
 
