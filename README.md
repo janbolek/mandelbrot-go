@@ -20,7 +20,7 @@ go run mandelbrot-shaders/mandelbrot-shaders.go
 
 ## Usage
 
-### Command line options:
+### Command line options
 
 - `-w`: width of window, pixels, default 800,
 - `-h`: height of window, pixels, default 600.
