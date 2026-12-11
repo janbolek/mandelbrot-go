@@ -27,13 +27,31 @@ func (g *Game) canvasPointNormalized(xc, yc int) Point {
 	}
 }
 
+
+
+var iterTable []int = []int{
+	20,30,50,100,200,300,500,1000,2000,3000,
+	5000,10000,
+}
+
+var CmapDs [][]float32 = [][]float32{
+	{0.0, 0.10, 0.20, 0.0},
+	{0.0, 0.33, 0.66, 0.0},
+	{0.30 ,0.2, 0.2, 0.0},
+	{0.8, 0.9, 0.3, 0.0},
+	{0.0, 0.15, 0.20, 0.0},
+	{0.5, 0.2, 0.25, 0.0},
+}
+
 type Game struct {
 	redraw bool 
 	w, h int
 	dx, dy float64
 	x0, y0 float64
 	offset float64
-	maxiter_exp int
+	maxiterIdx int
+
+	cmapIdx int
 
 	canvas *ebiten.Image
 
@@ -47,11 +65,13 @@ type Game struct {
 
 // advance iteration number by one bit, hard limit 13
 func (g *Game) maxiterAdvance(direction int) {
-	if direction > 0 && g.maxiter_exp < 13 {
-		g.maxiter_exp = g.maxiter_exp + 1
-	} else if direction < 0 && g.maxiter_exp > 1 {
-		g.maxiter_exp = g.maxiter_exp - 1
+	d := 0
+	if direction > 0 {
+		d = 1
+	} else if direction < 0 {
+		d = -1
 	}
+	g.maxiterIdx = (len(iterTable)+g.maxiterIdx+d)%(len(iterTable))
 }
 
 // reset view and iterations
@@ -60,7 +80,7 @@ func (g *Game) zeroView() {
 	g.dy = float64(g.h)/float64(g.w)*g.dx
 	g.x0 = 0.0
 	g.y0 = 0.0
-	g.maxiter_exp = 5
+	g.maxiterIdx=0
 }
 
 // change view by wheel offset (wy) and position of cursor (cx),
@@ -92,10 +112,16 @@ func (g *Game) changeView(wy float64, cx, cy int) {
 	}
 }
 
+func (g *Game) advanceCmap() {
+	g.cmapIdx = (g.cmapIdx + 1) % (len(CmapDs))
+}
+
 func (g *Game) Update() error {
 
 	g.cx, g.cy = ebiten.CursorPosition()
 	switch {
+	case inpututil.IsKeyJustPressed(ebiten.KeyC):
+		g.advanceCmap()
 	case inpututil.IsKeyJustPressed(ebiten.KeyBracketRight):
 		g.maxiterAdvance(1)
 	case inpututil.IsKeyJustPressed(ebiten.KeyBracketLeft):
@@ -122,7 +148,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		"Size": []float32{float32(g.w), float32(g.h)},
 		"Extent": []float32{float32(g.dx), float32(g.dy)},
 		"Center": []float32{float32(g.x0), float32(g.y0)},
-		"Maxiter": 1<<g.maxiter_exp,
+		"CmapD": CmapDs[g.cmapIdx],
+		"Maxiter": iterTable[g.maxiterIdx],
 	}
 	screen.DrawRectShader(g.w, g.h, g.sh, op)
 
@@ -132,7 +159,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	p := g.canvasPointNormalized(g.cx, g.cy)
 	x := g.dx*p.x+g.x0
 	y := g.dy*p.y+g.y0
-	s := fmt.Sprintf("(%f, %f) x (%f, %f), iter %d, zoom 10^%f, at (%e, %e)", a, b, c, d, 1<<g.maxiter_exp, zoom, x, y)
+	maxiter := iterTable[g.maxiterIdx]
+	s := fmt.Sprintf("(%f, %f) x (%f, %f), iter %d, zoom 10^%f, at (%e, %e), palette #%d", a, b, c, d, maxiter, zoom, x, y, g.cmapIdx)
 	ebitenutil.DebugPrint(screen, s)
 }
 

@@ -6,6 +6,7 @@ var Extent vec2
 var Center vec2
 var Size vec2
 var Maxiter int
+var CmapD vec4
 
 func Fragment(dstPos vec4) vec4 {
 	p := (dstPos.xy/Size-0.5)*Extent+Center
@@ -26,15 +27,14 @@ func Fragment(dstPos vec4) vec4 {
 		count++
 	}
 
-	v := min(1, float(count)/float(Maxiter))
+	v := min(1, sqrt(float(count)/float(Maxiter)))
 
 	a := 0.5
 	b := 0.5
 	c := 1.0
-	d := vec4(0.0, 0.1, 0.2, 0.0)
 
 	// golden Inigo Quilez style colormap
-	return a+b*cos(2*3.14159265*(c*v+d))
+	return a+b*cos(2*3.14159265*(c*v+CmapD))
 }
 
 
